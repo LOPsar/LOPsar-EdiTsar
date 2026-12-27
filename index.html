@@ -359,7 +359,7 @@ const _pe=document.getElementById('peers');if(_pe){_pe.title='Mi perfil y cursor
 const EXT_V=/\.(mp4|mov|m4v|webm|mkv|avi|mxf|ogv|mts|m2ts|ts|mpg|mpeg|3gp|wmv|flv|vob|r3d|braw|ari)$/i,EXT_L=/\.cube$/i,EXT_A=/\.(wav|mp3|m4a|aac|ogg|oga|flac|aif|aiff|opus)$/i,EXT_I=/\.(png|jpe?g|webp|gif|bmp|avif|svg)$/i;
 const kindOf=n=>EXT_V.test(n)?'video':EXT_A.test(n)?'audio':EXT_I.test(n)?'image':EXT_L.test(n)?'lut':null;
 const ROOT={name:'',index:new Map(),byName:new Map(),pending:null};
-const rootReset=()=>{const l=[...ROOT.index.entries()].filter(([,e])=>e.loc);ROOT.index=new Map();ROOT.byName=new Map();ROOT.dir=null;for(const[p,e]of l)addEntry(p,e);};
+const rootReset=()=>{const l=[...ROOT.index.entries()].filter(([,e])=>e.loc||e.suelto);ROOT.index=new Map();ROOT.byName=new Map();ROOT.dir=null;for(const[p,e]of l)addEntry(p,e);};
 function addEntry(path,e){e.path=path;ROOT.index.set(path,e);const l=ROOT.byName.get(e.name)||[];l.push(e);ROOT.byName.set(e.name,l);}
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('editsar',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function kvSet(k,v){try{const d=await idb();return await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error);});}catch(e){}}
@@ -374,24 +374,24 @@ function pickViaInput(multiple){return new Promise(res=>{const i=h('input',{type
 async function pickFolder(){
  try{
   if(window.showDirectoryPicker){let d;try{d=await showDirectoryPicker({mode:'read'});}catch(e){if(e.name==='AbortError')return;throw e;}
-   busy('Leyendo carpeta «'+d.name+'»…');rootReset();ROOT.name=d.name;ROOT.dir=d;ROOT.pending=null;await scanHandle(d,'');kvSet('root-'+P.id,d);kvSet('root-last',d);}
+   busy('Leyendo carpeta «'+d.name+'»…');rootReset();ROOT.name=d.name;ROOT.dir=d;ROOT.pending=null;await scanHandle(d,'');await traeSueltos();kvSet('root-'+P.id,d);kvSet('root-last',d);}
   else{const files=await pickViaInput(false);if(!files)return;busy('Leyendo carpeta…');rootReset();ROOT.name='';scanFileList(files);}
   await afterRoot(true);
  }catch(e){toast('No se pudo leer la carpeta: '+(e.message||e),4000);}finally{idle();}}
-async function afterRoot(autoImport){const n=ROOT.index.size;linkAll();
+async function afterRoot(autoImport){await traeSueltos();const n=ROOT.index.size;linkAll();
  if(autoImport&&!Object.keys(P.assets).length&&n)await importEntries([...ROOT.index.values()].filter(e=>!/^proxies\//i.test(e.path)));
  else if(autoImport){const nw=[...ROOT.index.values()].filter(e=>!/^proxies\//i.test(e.path)&&!Object.values(P.assets).some(a=>a.path===e.path));if(nw.length&&confirm('Se encontraron '+nw.length+' medios nuevos en la carpeta. ¿Importarlos al proyecto?'))await importEntries(nw);}
  renderProject();renderTL();toast('Carpeta enlazada: '+n+' medios detectados'+(missingCount()?' · faltan '+missingCount():''),3500);}
 async function restoreRoot(){await traeLocales();await traeSueltos();if(!window.showDirectoryPicker)return;const d=await kvGet('root-'+P.id);if(!d)return;
  try{const p=await d.queryPermission({mode:'read'});if(p==='granted'){rootReset();ROOT.name=d.name;ROOT.dir=d;await scanHandle(d,'');await traeSueltos();linkAll();renderProject();renderTL();}else ROOT.pending=d;}catch(e){}
  renderProject();}
-async function reconnectRoot(){const nS=await traeSueltos(true);const d=ROOT.pending;if(!d){if(nS&&!missingCount())return toast('Medios reconectados');return nS?toast('Todavía faltan '+missingCount()+' medios'):pickFolder();}try{const p=await d.requestPermission({mode:'read'});if(p==='granted'){busy('Leyendo carpeta…');rootReset();ROOT.name=d.name;ROOT.dir=d;ROOT.pending=null;await scanHandle(d,'');idle();await afterRoot(false);return;}}catch(e){}pickFolder();}
+async function reconnectRoot(){const nS=await traeSueltos(true);const d=ROOT.pending;if(!d){if(nS&&!missingCount())return toast('Medios reconectados');return nS?toast('Todavía faltan '+missingCount()+' medios'):pickFolder();}try{const p=await d.requestPermission({mode:'read'});if(p==='granted'){busy('Leyendo carpeta…');rootReset();ROOT.name=d.name;ROOT.dir=d;ROOT.pending=null;await scanHandle(d,'');await traeSueltos();idle();await afterRoot(false);return;}}catch(e){}pickFolder();}
 async function pickFiles(){try{let files,hs=null;
   if(window.showOpenFilePicker){hs=await showOpenFilePicker({multiple:true});files=[];for(const hd of hs)files.push(await hd.getFile());}
   else files=await pickViaInput(true);
   if(files&&files.length)await entraArchivos(files,hs);}catch(e){if(e.name!=='AbortError')toast('Error: '+(e.message||e));}finally{idle();}}
 async function entraArchivos(files,hs){busy('Leyendo archivos…');try{const falta=missingCount(),ents=[];let no=0;files.forEach((f,i)=>{const k=kindOf(f.name);if(!k){no++;return;}
-  const as=Object.values(P.assets).find(a=>a.name===f.name&&a.size===f.size&&(!MEDIA[a.id]||MEDIA[a.id].status==='missing'));let path=as?as.path:f.name,n=1;const pt=f.name.lastIndexOf('.');if(!as)while(ROOT.index.has(path)&&ROOT.index.get(path).size!==f.size)path=f.name.slice(0,pt)+' ('+(++n)+')'+f.name.slice(pt);
+  const as=Object.values(P.assets).find(a=>a.name===f.name&&a.size===f.size&&(!MEDIA[a.id]||MEDIA[a.id].status!=='ok'));let path=as?as.path:f.name,n=1;const pt=f.name.lastIndexOf('.');if(!as)while(ROOT.index.has(path)&&ROOT.index.get(path).size!==f.size)path=f.name.slice(0,pt)+' ('+(++n)+')'+f.name.slice(pt);
   let e=ROOT.index.get(path);if(e)e.file=f;else{e={name:f.name,size:f.size,kind:k,file:f,handle:hs&&hs[i],suelto:1};addEntry(path,e);}ents.push(e);});
   linkAll();const vuelve=falta-missingCount(),have=new Set(Object.values(P.assets).map(a=>a.path)),nu=ents.filter(e=>!have.has(e.path));if(nu.length)await importEntries(nu);renderProject();renderTL();
   if(vuelve>0)toast(vuelve+(vuelve===1?' medio reconectado':' medios reconectados')+(nu.length?' y '+nu.length+' nuevos':''),3500);else if(!nu.length)toast(no?'Ese tipo de archivo no se puede usar':'Ya estaban en el proyecto');
@@ -683,13 +683,14 @@ function tracksOf(type){return P.tracks.filter(t=>trackType(t.id)===type);}
 function shiftKF(c,dt){for(const k of KEYABLE)if(Array.isArray(c.fx[k]))c.fx[k]=c.fx[k].map(([t,...v])=>[t-dt,...v]);}
 function splitClip(c,t){if(t<=c.s+1/P.fps*.5||t>=cEnd(c)-1/P.fps*.5)return null;const c2=clone(c);c2.id=uid();const cut=t-c.s;c2.s=t;c2.i=c.i+cut*c.sp;c2.d=cEnd(c)-t;c2.fi=0;c2.lk=null;delete c2.trin;shiftKF(c2,cut);c.d=cut;c.fo=0;P.clips[c2.id]=c2;return c2;}
 function splitGroup(c,t){const grp=[c,...(ST.link?linkedOf(c):[])];const lk=uid();const out=[];for(const g of grp){const n=splitClip(g,t);if(n){n.lk=grp.length>1?lk:null;out.push(n);}}return out;}
-function resolveOverlaps(moved){const ids=new Set(moved.map(m=>m.id));
+function reune(pares){const m={};for(const[k,c]of pares)if(k&&c)(m[k]=m[k]||[]).push(c);for(const k in m)if(m[k].length>1){const n=uid();m[k].forEach(c=>c.lk=n);}}
+function resolveOverlaps(moved){const pares=[];const ids=new Set(moved.map(m=>m.id));
  for(const m of moved){const ms=m.s,me=cEnd(m);for(const o of clipsArr()){if(ids.has(o.id)||o.tr!==m.tr)continue;const os=o.s,oe=cEnd(o);if(oe<=ms+1e-6||os>=me-1e-6)continue;
   if(os>=ms-1e-6&&oe<=me+1e-6){delete P.clips[o.id];}
-  else if(os<ms&&oe>me){const o2=clone(o);o2.id=uid();o2.s=me;o2.i=o.i+(me-o.s)*o.sp;o2.d=oe-me;o2.fi=0;o2.lk=null;delete o2.trin;shiftKF(o2,me-os);o.d=ms-os;o.fo=0;P.clips[o2.id]=o2;}
+  else if(os<ms&&oe>me){const o2=clone(o);o2.id=uid();o2.s=me;o2.i=o.i+(me-o.s)*o.sp;o2.d=oe-me;o2.fi=0;o2.lk=null;delete o2.trin;shiftKF(o2,me-os);pares.push([o.lk,o2]);o.d=ms-os;o.fo=0;P.clips[o2.id]=o2;}
   else if(os<ms){o.d=ms-os;o.fo=0;if(o.d<.5/P.fps)delete P.clips[o.id];}
-  else{const cut=me-os;o.i+=cut*o.sp;o.s=me;o.d=oe-me;o.fi=0;delete o.trin;shiftKF(o,cut);if(o.d<.5/P.fps)delete P.clips[o.id];}}}}
-function makeRoom(t,dur,trackIds){for(const c of clipsArr()){if(!trackIds.includes(c.tr))continue;if(c.s<t-1e-6&&cEnd(c)>t+1e-6)splitClip(c,t);}
+  else{const cut=me-os;o.i+=cut*o.sp;o.s=me;o.d=oe-me;o.fi=0;delete o.trin;shiftKF(o,cut);if(o.d<.5/P.fps)delete P.clips[o.id];}}}reune(pares);}
+function makeRoom(t,dur,trackIds){const pares=[];for(const c of clipsArr()){if(!trackIds.includes(c.tr))continue;if(c.s<t-1e-6&&cEnd(c)>t+1e-6)pares.push([c.lk,splitClip(c,t)]);}reune(pares);
  for(const c of clipsArr()){if(!trackIds.includes(c.tr))continue;if(c.s>=t-1e-6)c.s+=dur;}}
 function addAssetAt(aid,t,trackId,rng,mode){const A=P.assets[aid];if(!A)return[];if(A.kind==='lut'){toast('Un LUT no va en la línea de tiempo: elígelo en Controles de efectos › LUT.');return[];}t=Math.max(0,snapF(t));
  let i0=0,i1=A.dur||5;if(rng){i0=clamp(rng.i||0,0,A.dur);i1=clamp(rng.o||A.dur,i0+1/P.fps,A.dur||5);}
@@ -711,7 +712,8 @@ function addTitle(t,trackId){const vt=trackId&&isV(trackId)?trackId:(tracksOf('V
 function deleteClips(ids,ripple){const arr=ids.map(id=>P.clips[id]).filter(Boolean);if(!arr.length)return;
  const spans={};for(const c of arr){if((trackById(c.tr)||{}).lock)continue;delete P.clips[c.id];(spans[c.tr]=spans[c.tr]||[]).push([c.s,cEnd(c)]);}
  if(ripple){const all=[];Object.values(spans).forEach(l=>all.push(...l));if(!all.length)return;all.sort((a,b)=>a[0]-b[0]);const T=[];for(const[a,b]of all){const u=T[T.length-1];if(u&&a<=u[1]+.5/P.fps)u[1]=Math.max(u[1],b);else T.push([a,b]);}
-  const fin={};for(const c of clipsArr().sort((a,b)=>a.s-b.s)){if((trackById(c.tr)||{}).lock)continue;let q=0;for(const[a,b]of T)if(c.s>a+.5/P.fps)q+=Math.min(b,c.s+.5/P.fps>=b?b:c.s)-a;if(q>0)c.s=Math.max(snapF(Math.max(0,c.s-q)),fin[c.tr]||0);fin[c.tr]=cEnd(c);}}
+  const fin={},G={};for(const c of clipsArr()){if((trackById(c.tr)||{}).lock)continue;let q=0;for(const[a,b]of T)if(c.s>a+.5/P.fps)q+=(c.s+.5/P.fps>=b?b:c.s)-a;const g=G[c.lk||c.id]=G[c.lk||c.id]||{c:[],q:1e9,s:1e9};g.c.push(c);g.q=Math.min(g.q,q);g.s=Math.min(g.s,c.s);}
+  for(const g of Object.values(G).sort((a,b)=>a.s-b.s)){let q=g.q;for(const c of g.c)q=Math.min(q,c.s-(fin[c.tr]||0));q=Math.max(0,snapF(q));for(const c of g.c){c.s=Math.max(0,snapF(c.s-q));fin[c.tr]=Math.max(fin[c.tr]||0,cEnd(c));}}}
  ST.sel.clear();}
 function snapPoints(excl){const pts=[0,ST.t];if(ST.tin!=null)pts.push(ST.tin);if(ST.tout!=null)pts.push(ST.tout);for(const c of clipsArr()){if(excl.has(c.id))continue;pts.push(c.s,cEnd(c));}for(const k in P.markers)pts.push(P.markers[k].t);return pts;}
 function snapTo(v,pts,thr){let best=null,bd=thr;for(const p of pts){const d=Math.abs(p-v);if(d<bd){bd=d;best=p;}}return best;}
@@ -1285,11 +1287,15 @@ function studioOpen(tab){let e=$('#studio');if(!e){e=h('div',{id:'studio'});cons
   document.body.append(e);}
  tab=tab||ST_CUR||Object.keys(ST_MODS)[0];ST_CUR=tab;e.style.display='flex';
  $$('.stb>div',e).forEach(p=>p.classList.toggle('on',p.dataset.m===tab));suiteMark(tab);
- const m=ST_MODS[tab];if(!m.mounted){m.mounted=true;m.mount(m.pane);m.proy=P.id;kvGet('mod-'+P.id+'-'+tab).then(v=>{if(v)setTimeout(()=>modTrae(tab),120);else if(m.first)m.first();});}if(m.show)m.show();}
+ const m=ST_MODS[tab];if(!m.mounted){m.mounted=true;m.mount(m.pane);MOD.ini[tab]=tab==='mot'?moSnap():tab==='vec'?vSnap():1;}if(m.show)m.show();modProy(tab);}
 /* lo que se está haciendo en cada módulo se guarda solo, por proyecto */
-const MOD={u:{}};async function modGuarda(){if(!P)return;const k='mod-'+P.id+'-';const pon=async(n,v)=>{if(MOD.u[k+n]===v)return;MOD.u[k+n]=v;await kvSet(k+n,v);};if(ST_MODS.mot&&ST_MODS.mot.mounted&&MO.undo.length)await pon('mot',moSnap());if(ST_MODS.vec&&ST_MODS.vec.mounted&&VC.undo.length)await pon('vec',vSnap());
- if(ST_MODS.img&&ST_MODS.img.mounted&&IM.undo.length&&IM.w&&!IM.stroke){const q=IM.undo.length+'|'+IM.redo.length+'|'+IM.layers.map(l=>l.id+l.op+l.vis+l.bm).join();if(MOD.u[k+'imq']!==q){MOD.u[k+'imq']=q;const L=[];for(const l of IM.layers)L.push({id:l.id,name:l.name,vis:l.vis,op:l.op,bm:l.bm,c:await stBlob(l.c),m:l.mask?await stBlob(l.mask):null});await kvSet(k+'img',{w:IM.w,h:IM.h,act:IM.act,L});}}}
-setInterval(()=>{const e=$('#studio');if(e&&e.style.display!=='none')modGuarda().catch(()=>{});},4000);addEventListener('visibilitychange',()=>{if(document.hidden)modGuarda().catch(()=>{});});
+const MOD={u:{},p:null,ini:{}};async function modGuarda(){if(!MOD.p)return;const k='mod-'+MOD.p+'-',M=t=>ST_MODS[t]&&ST_MODS[t].mounted&&ST_MODS[t].proy===MOD.p,q=[];const pon=(n,v)=>{if(MOD.u[k+n]===v)return;MOD.u[k+n]=v;q.push(()=>kvSet(k+n,v));};
+ if(M('mot')&&MO.undo.length)pon('mot',moSnap());if(M('vec')&&VC.undo.length)pon('vec',vSnap());
+ if(M('img')&&IM.undo.length&&IM.w&&!IM.stroke){const z=IM.undo.length+'|'+IM.redo.length+'|'+IM.layers.map(l=>l.id+l.op+l.vis+l.bm).join();if(MOD.u[k+'imq']!==z){MOD.u[k+'imq']=z;const o={w:IM.w,h:IM.h,act:IM.act},ls=IM.layers.map(l=>({id:l.id,name:l.name,vis:l.vis,op:l.op,bm:l.bm,c:stBlob(l.c),m:l.mask?stBlob(l.mask):null}));q.push(async()=>{const L=[];for(const l of ls)L.push({...l,c:await l.c,m:l.m?await l.m:null});await kvSet(k+'img',{...o,L});});}}
+ for(const f of q)await f();}
+/* al cambiar de proyecto cada módulo guarda lo suyo y empieza limpio */
+function modVacia(tab){if(tab==='mot'){moPause();moRestore(MOD.ini.mot);MO.undo=[];MO.redo=[];MO.t=0;MO.images={};moFit();moDraw();moTL();moInsp();}else if(tab==='vec'){vRestore(MOD.ini.vec);VC.undo=[];VC.redo=[];VC.sel=[];vRender();vPanel();}else if(tab==='img')imNewDoc(1920,1080,'#ffffff');}
+function modProy(tab){const m=ST_MODS[tab];if(MOD.p!==P.id){modGuarda().catch(()=>{});MOD.p=P.id;}if(m.proy===P.id)return;const antes=m.proy;m.proy=P.id;if(antes&&MOD.ini[tab])modVacia(tab);const id=P.id;kvGet('mod-'+id+'-'+tab).then(v=>{if(P.id!==id)return;if(v)setTimeout(()=>{if(P.id===id)modTrae(tab);},120);else if(!antes&&m.first)m.first();});}
 async function modTrae(tab){const v=await kvGet('mod-'+P.id+'-'+tab);if(!v)return;try{if(tab==='mot'){if(MO.undo.length)return;moRestore(v);MO.undo.push(v);moFit();moDraw();moTL();moInsp();}else if(tab==='vec'){if(VC.undo.length)return;vRestore(v);VC.undo.push(v);vRender();vPanel();}
   else if(tab==='img'){if(IM.undo.length)return;const d=async b=>{const i=await createImageBitmap(b),c=imMk(v.w,v.h);c.getContext('2d').drawImage(i,0,0);return c;};const L=[];for(const l of v.L)L.push({id:l.id,name:l.name,vis:l.vis,op:l.op,bm:l.bm,c:await d(l.c),mask:l.m?await d(l.m):null,em:false});IM.w=v.w;IM.h=v.h;IM.act=v.act;IM.layers=L;IM.undo.push(imSnap());imFit();imLayersUI();imDraw();}else return;toast('Se recuperó lo que estabas haciendo');}catch(e){console.warn('módulo',e);}}
 function studioClose(){modGuarda().catch(()=>{});const e=$('#studio');if(e)e.style.display='none';suiteMark(null);}
@@ -2073,9 +2079,9 @@ function download(name,blob){const a=h('a',{href:URL.createObjectURL(blob),downl
 const safeName=()=>(P.name||'proyecto').replace(/[^\w\-. áéíóúñÁÉÍÓÚÑ]/g,'_');
 /* ---------- proyectos ---------- */
 const PRESETS=[['YouTube / horizontal 1080p · 30p',1920,1080,30],['Redes vertical 9:16 · 30p',1080,1920,30],['Cine 2,39:1 · 24p',1920,804,24],['Cuadrado 1:1 · 30p',1080,1080,30],['4K UHD · 30p',3840,2160,30],['720p · 30p',1280,720,30]];
-function resetProjectState(){U=[];R=[];ST.sel.clear();ST.t=0;ST.tin=ST.tout=null;pauseAll();for(const id in EL)destroyEl(id);for(const k in MEDIA){try{URL.revokeObjectURL(MEDIA[k].url);}catch(e){}delete MEDIA[k];}SY.peers={};if(SY.cloud){SY.cloud.stop();SY.cloud=null;}syncOpen();}
+function resetProjectState(){modGuarda().catch(()=>{});MOD.p=null;studioClose();ROOT.index=new Map();ROOT.byName=new Map();ROOT.dir=null;ROOT.pending=null;ROOT.name='';ROOT.sueltos=0;U=[];R=[];ST.sel.clear();ST.t=0;ST.tin=ST.tout=null;pauseAll();for(const id in EL)destroyEl(id);for(const k in MEDIA){try{URL.revokeObjectURL(MEDIA[k].url);}catch(e){}delete MEDIA[k];}SY.peers={};if(SY.cloud){SY.cloud.stop();SY.cloud=null;}syncOpen();}
 const enNube=id=>{try{return localStorage.getItem('ed.cl.'+id)==='1';}catch(e){return false;}};function reNube(){if(P&&!SY.cloud&&CLOUD.user&&enNube(P.id))cloudAttach();}
-function openProject(p){resetProjectState();P=p;setTimeout(reNube,0);setTimeout(()=>guardaVer(),1500);$('#pname').value=P.name;saveLocal();linkAll();restoreRoot();renderTL();renderProject();refreshPanels();if(ROOT.index.size)linkAll();toast('Proyecto «'+P.name+'» abierto');}
+function openProject(p){resetProjectState();P=p;setTimeout(reNube,0);setTimeout(estado,0);setTimeout(()=>guardaVer(),1500);$('#pname').value=P.name;saveLocal();linkAll();restoreRoot();renderTL();renderProject();refreshPanels();if(ROOT.index.size)linkAll();toast('Proyecto «'+P.name+'» abierto');}
 const puente=()=>import('https://lopsar.github.io/LOPsarHub/kit/puente.js');   /* rodajes del Hub */
 function newProjectDialog(){const nm=h('input',{type:'text',value:'Proyecto '+(listLocal().length+1),style:'width:100%'});const ps=h('select',{style:'width:100%'},...PRESETS.map((p,i)=>h('option',{value:i},p[0])));
  const rs=h('select',{style:'width:100%'},h('option',{value:''},'Ninguno')),rf=h('div',{class:'f',style:'display:none'},h('label',{},'Es la edición de'),rs),ck=h('input',{type:'checkbox',checked:true}),cf=h('label',{style:'display:flex;gap:8px;align-items:center;margin:8px 0'},ck,'Crearlo también en Rodajes, para usarlo en las demás apps');puente().then(async P=>{const l=await P.rodajes();if(!l.length)return;l.forEach(x=>rs.append(h('option',{value:x.id},x.nombre)));rf.style.display='';}).catch(()=>{});rs.onchange=()=>{cf.style.display=rs.value?'none':'flex';if(rs.value)nm.value=rs.selectedOptions[0].textContent;};
@@ -2126,7 +2132,7 @@ async function exportVideo(o){pause();ensureAC();await AC.resume();
  expRec.start(300);ST.tout=b;ST.loop=false;ST.playing=true;ST.rate=1;lastTs=performance.now();updTransport();EXP.timer=setInterval(()=>{if(!EXP.on)return;const p=clamp((ST.t-a)/(b-a),0,1);const pp=$('#expP');if(pp)pp.style.width=p*100+'%';const tt=$('#expT');if(tt)tt.textContent='Renderizando '+Math.round(p*100)+' % · '+tcStr(ST.t);},250);}
 function exportDone(){if(!EXP.on)return;clearInterval(EXP.timer);setTimeout(()=>{try{expRec.stop();}catch(e){finishExportUI();}},350);}
 function exportCancel(){EXP.cancel=true;clearInterval(EXP.timer);pause();try{expRec.stop();}catch(e){finishExportUI();}}
-function finishExportUI(){clearInterval(EXP.timer);const o=EXP.old||{};ST.quality=+( $('#qual').value)||.5;ST.tout=o.tout==null?ST.tout:o.tout;ST.loop=!!o.loop;if(MON)MON.gain.value=1;EXP={on:false};closeModal();}
+function finishExportUI(){clearInterval(EXP.timer);const o=EXP.old||{};ST.quality=+( $('#qual').value)||.5;ST.tout=o.tout==null?null:o.tout;ST.loop=!!o.loop;if(MON)MON.gain.value=1;EXP={on:false};closeModal();}
 
 /* ---------- acceso obligatorio (sesión del LOPsar Hub) ---------- */
 function hubLogin(){const u=CFG.portalUrl;return u+(u.includes('?')?'&':'?')+'next='+encodeURIComponent(location.href);}
@@ -2188,7 +2194,7 @@ function buildMenus(){
  mk('#ddSeq',[['Añadir marcador',addMarker,'M'],['Añadir comentario…',()=>{showProjTab('cmt');}],'-',['Marcar entrada de secuencia',()=>{ST.tin=ST.t;renderTL();},'I'],['Marcar salida de secuencia',()=>{ST.tout=ST.t;renderTL();},'O'],['Quitar marcas',()=>{ST.tin=ST.tout=null;renderTL();}],'-',['Añadir pista de video',()=>addTrack('V')],['Añadir pista de audio',()=>addTrack('A')],['Quitar pistas vacías',removeEmptyTracks],'-',['Ir a la siguiente edición',nextEdit,'↓'],['Ir a la edición anterior',prevEdit,'↑']]);
  $$('.menu>button').forEach(b=>b.addEventListener('click',e=>{const m=b.parentNode,was=m.classList.contains('open');$$('.menu').forEach(x=>x.classList.remove('open'));if(!was)m.classList.add('open');e.stopPropagation();}));
  addEventListener('click',()=>$$('.menu').forEach(m=>m.classList.remove('open')));}
-function doDelete(rip){const ids=[...ST.sel];if(!ids.length)return;edit(rip?'Eliminar y cerrar hueco':'Eliminar',()=>{const all=new Set(ids);if(ST.link)ids.forEach(i=>{const c=P.clips[i];if(c)linkedOf(c).forEach(o=>all.add(o.id));});deleteClips([...all],rip);});}
+function doDelete(rip){const ids=[...ST.sel];if(!ids.length)return toast('Toca primero un clip');edit(rip?'Eliminar y cerrar hueco':'Eliminar',()=>{const all=new Set(ids);if(ST.link)ids.forEach(i=>{const c=P.clips[i];if(c)linkedOf(c).forEach(o=>all.add(o.id));});deleteClips([...all],rip);});}
 /* Q y W: recorta el clip hasta el cabezal y cierra el hueco, como en Premiere */
 function recortaHasta(l){const t=snapF(ST.t),en=c=>c.s<t-.5/P.fps&&cEnd(c)>t+.5/P.fps&&!(trackById(c.tr)||{}).lock,sel=clipsArr().filter(c=>ST.sel.has(c.id)&&en(c)),v=sel.length?sel:clipsArr().filter(c=>c.tr===ST.tv&&en(c));if(!v.length)return toast('Pon el cabezal sobre un clip');const a=l==='L'?Math.max(...v.map(c=>c.s)):t,b=l==='L'?t:Math.min(...v.map(c=>cEnd(c)));edit(l==='L'?'Recortar inicio':'Recortar final',()=>{const g=new Set();for(const c of v){g.add(c);if(ST.link)linkedOf(c).filter(en).forEach(o=>g.add(o));}const q=[];for(const c of g){if(l==='L'){const n=splitClip(c,t);if(n){if(c.lk)n.lk='q'+c.lk;q.push(c.id);}}else{const n=splitClip(c,t);if(n)q.push(n.id);}}deleteClips(q,true);});if(l==='L')seek(a);renderTL();revealPlayhead();refreshPanels();}
 function selectAll(){ST.sel.clear();clipsArr().forEach(c=>{if(!(trackById(c.tr)||{}).lock)ST.sel.add(c.id);});renderTL();refreshPanels();}
