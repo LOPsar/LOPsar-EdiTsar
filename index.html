@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236a5cff'/%3E%3Cpath d='M8 9h12v3H12v3h7v3h-7v3h8v3H8z' fill='%23fff'/%3E%3Cpath d='M22 12l3 4-3 4' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Emoji:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#131110;--p1:#1b1917;--p2:#262320;--p3:#362d2a;--ln:#090a0c;--tx:#efe7d8;--mu:#a89f92;--ac:#ff4d3d;--ac2:#5a4014;--ok:#69b98a;--wa:#ff4d3d;--er:#ff8f6b;--vid:#3d6fb0;--aud:#3c8f67;--txt:#a8559b;--img:#79963b;--ui:'Inter Tight','IBM Plex Sans','Noto Emoji',Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+:root{--bg:#131110;--p1:#1b1917;--p2:#262320;--p3:#362d2a;--ln:#090a0c;--tx:#efe7d8;--mu:#a89f92;--ac:#ff4d3d;--ac2:#3b3430;--ok:#69b98a;--wa:#ff4d3d;--er:#ff8f6b;--vid:#3d6fb0;--aud:#3c8f67;--txt:#a8559b;--img:#79963b;--ui:'Inter Tight','IBM Plex Sans','Noto Emoji',Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:12px/1.35 var(--ui);overflow:hidden;user-select:none;-webkit-user-select:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -44,9 +44,9 @@ input[type=range]{accent-color:var(--ac);height:14px}
 #cv{box-shadow:0 0 0 1px #222}#ov.ovl,.mon canvas#ov{background:transparent}
 .mon .guides{position:absolute;pointer-events:none;border:1px dashed #fff5}
 .tcrow{height:34px;flex:none;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--p2);padding:0 8px;border-top:1px solid var(--ln)}
-.tc{font:600 15px var(--mono);color:#6fb7ff;min-width:98px}.tc.d{color:var(--mu);font-size:12px;min-width:80px;text-align:right}
+.tc{font:600 15px var(--mono);color:#efe7d8;min-width:98px}.tc.d{color:var(--mu);font-size:12px;min-width:80px;text-align:right}
 .scrub{height:16px;flex:none;background:#101012;position:relative;cursor:pointer;border-top:1px solid #000}
-.scrub i{position:absolute;top:0;bottom:0;width:2px;background:#6fb7ff}.scrub b{position:absolute;top:0;bottom:0;background:#ff4d3d44}
+.scrub i{position:absolute;top:0;bottom:0;width:2px;background:#efe7d8}.scrub b{position:absolute;top:0;bottom:0;background:#ff4d3d44}
 #pProj .pb,#fxBody{padding:6px}
 .empty{color:var(--mu);padding:16px;text-align:center}
 .assets{display:flex;flex-direction:column;gap:1px}
@@ -74,7 +74,7 @@ button.dng{border-color:#a33;color:#ff8a8a}button.dng:hover{background:#a3333a}
 .clip .trb{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffffffb0,#ffffff20);border-right:1px dashed #fff;pointer-events:none;font-size:10px;color:#111;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:2}
 .chips{display:flex;flex-wrap:wrap;gap:4px;padding:3px 2px 3px 14px}
 .eff{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:3px;cursor:grab}.eff:hover{background:var(--p3)}.eff i{font-style:normal;width:18px;text-align:center}
-.cmt{padding:6px;border-radius:4px;background:var(--p2);margin-bottom:5px;border-left:3px solid var(--wa)}.cmt.done{opacity:.5}.cmt .who{font-weight:600}.cmt .t{font:11px var(--mono);color:#6fb7ff;cursor:pointer}
+.cmt{padding:6px;border-radius:4px;background:var(--p2);margin-bottom:5px;border-left:3px solid var(--wa)}.cmt.done{opacity:.5}.cmt .who{font-weight:600}.cmt .t{font:11px var(--mono);color:#efe7d8;cursor:pointer}
 #tlTools{height:30px;flex:none;display:flex;align-items:center;gap:4px;padding:0 6px;background:var(--p2);border-bottom:1px solid var(--ln)}
 #tlTools .sepv{width:1px;height:18px;background:#0008;margin:0 4px}
 #tlWrap{flex:1;min-height:0;display:flex}
@@ -144,6 +144,9 @@ body.pointer-drag *{cursor:grabbing!important}
 @media(max-width:760px){#sPrev,#sNext,#pPrev,#pNext{display:none}#toast{bottom:64px!important}}
 
 @media(pointer:coarse){button.ic{min-width:44px;min-height:44px}}
+
+button.on{border-color:var(--ln);box-shadow:inset 0 -2px var(--ac)}.panel.focus{border-color:#6b6259}.hhero h1{font:400 44px/1.05 'Instrument Serif',Georgia,serif!important}
+@media(max-width:760px){.htop{flex-wrap:wrap}.htop input{order:9;flex:1 0 100%}.tcrow{overflow-x:auto;justify-content:flex-start}}
 </style><style>
 @font-face{font-family:'Instrument Serif';font-display:swap;src:url(https://lopsar.github.io/LOPsarHub/kit/letras/instrument-serif-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'LOP';font-weight:500;font-display:swap;size-adjust:84%;src:url(https://lopsar.github.io/LOPsarHub/kit/letras/inter-tight-latin-500-normal.woff2) format('woff2')}
@@ -896,7 +899,7 @@ function renderProject(){const b=$('#projBody');if(!b)return;const keep=b.scroll
  if(PT.tab==='eff'){EFFECTS.forEach(g=>{b.append(h('div',{class:'fold',text:g.g}));g.items.forEach(([k,n,ic])=>b.append(h('div',{class:'eff',draggable:'true',ondragstart:e=>{e.dataTransfer.setData('text/effect',k);},ondblclick:()=>applyEffect(k,[...ST.sel])},h('i',{text:ic}),n)));});b.append(h('p',{class:'empty',text:'Arrastra un efecto sobre un clip, o selecciona clips y haz doble clic.'}));return;}
  if(PT.tab==='cmt'){renderComments(b);return;}
  const miss=missingCount(),n=Object.keys(P.assets).length;
- const tb=h('div',{style:'display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px'},h('button',{class:'pri',onclick:pickFolder,title:'Elige la carpeta raíz de tus medios (se leen en tu equipo, nunca se suben)'},'Carpeta de medios'),h('button',{onclick:pickFiles},'＋ Archivos'),h('input',{type:'text',placeholder:'Buscar…',value:PT.q,style:'flex:1;min-width:70px',oninput:e=>{PT.q=e.target.value;renderProject();const i=$('#projBody input[type=text]');if(i){i.focus();i.setSelectionRange(PT.q.length,PT.q.length);}}}));
+ const tb=h('div',{style:'display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px'},h('button',{onclick:pickFolder,title:'Elige la carpeta raíz de tus medios (se leen en tu equipo, nunca se suben)'},'Carpeta de medios'),h('button',{onclick:pickFiles},'＋ Archivos'),h('input',{type:'text',placeholder:'Buscar…',value:PT.q,style:'flex:1;min-width:70px',oninput:e=>{PT.q=e.target.value;renderProject();const i=$('#projBody input[type=text]');if(i){i.focus();i.setSelectionRange(PT.q.length,PT.q.length);}}}));
  b.append(tb);
  if(PT.sels.size){const selA=[...PT.sels].map(id=>P.assets[id]).filter(Boolean),vids=selA.filter(a=>a.kind==='video'&&MEDIA[a.id]&&MEDIA[a.id].file&&!MEDIA[a.id].proxy);b.append(h('div',{class:'selbar'},h('span',{text:selA.length===1?'1 elegido':selA.length+' elegidos'}),h('button',{class:'dng',onclick:()=>removeAssets([...PT.sels]),title:'Quita de la lista del proyecto (no borra el archivo de tu equipo). Tecla Supr.'},'Quitar'),vids.length?h('button',{onclick:()=>proxyDialog(vids),title:'Convierte a H.264 ligero para editar con fluidez (útil con ProRes, 4K o RAW)'},'⚙ Crear proxy'):null,h('button',{onclick:()=>{PT.sels.clear();renderProject();}},'Deseleccionar')));}
  {const bads=Object.values(P.assets).filter(a=>{const m=MEDIA[a.id];return m&&m.bad&&m.file&&!m.proxy&&a.kind==='video';});if(bads.length)b.append(h('div',{class:'banner'},''+bads.length+' video(s) no se pueden reproducir en el navegador (ProRes, RAW…). Se convierten a proxies H.264 en tu equipo, sin subir nada. ',h('button',{class:'pri',onclick:()=>proxyDialog(bads)},'Crear proxies')));}
@@ -1084,11 +1087,11 @@ function homeShow(){if(P){saveLocal();postal();}let e=$('#home');if(!e){e=h('div
  function draw(){grid.textContent='';const s=q.value.trim().toLowerCase();const loc=listLocal().filter(x=>!s||(x.name||'').toLowerCase().includes(s));
   const cont=!s&&loc.length?loc[0]:null;hero.textContent='';loc.forEach(x=>{const p=(P&&P.id===x.id)?P:loadLocal(x.id);if(!p)return;const st=projStats(p),cur=P&&P.id===x.id,abre=()=>{homeHide();if(!cur)openProject(loadLocal(x.id)||p);},im=portada(x.id),vacio=!st.clips&&!st.media;
    const menu=ev=>{ev.stopPropagation();homeMenu(ev.currentTarget,[['Cambiar nombre',()=>promptName('Cambiar nombre',p.name||'',v=>{renameLocal(x.id,v);draw();})],['Duplicar',()=>{const d=duplicateLocal(x.id);if(d){const t=portada(x.id);if(t)try{localStorage.setItem('ed.th.'+d.id,t);}catch(e){}toast('Copia creada: «'+d.name+'»');draw();}}],['Eliminar',()=>askConfirm('Eliminar proyecto','Se eliminará «'+(p.name||'Sin título')+'» de este navegador. Tus videos no se tocan. Si está en la nube, esa copia sigue ahí.','Eliminar',()=>{deleteLocal(x.id);if($('#home'))draw();},true),1]]);};
-   const info=vacio?'Vacío':(st.clips===1?'1 clip':st.clips+' clips')+', '+fmtDur(st.dur),pic=h('div',{class:'hth'},im?h('img',{src:im,alt:''}):h('span',{class:'hno',text:vacio?'Vacío':'Sin imagen todavía'}));
+   const info=vacio?'Vacío':(st.clips===1?'1 clip':st.clips+' clips')+', '+fmtDur(st.dur),pic=h('div',{class:'hth'},im?h('img',{src:im,alt:''}):h('span',{class:'hno',text:vacio?'Todavía sin videos':'Sin imagen todavía'}));
    if(x===cont){hero.append(h('div',{class:'hhero'},h('button',{class:'hpic',onclick:abre,'aria-label':'Abrir '+(p.name||'Sin título')},pic),h('div',{},h('h1',{text:p.name||'Sin título'}),h('p',{text:info+'. '+formaT(p)+'. Guardado '+haceT(x.ts)+'.'}),h('div',{class:'hact'},h('button',{class:'pri',onclick:abre},vacio?'Empezar a editar':'Seguir editando'),h('button',{onclick:menu},'Más opciones')))));return;}
    grid.append(h('div',{class:'hcard'},h('button',{class:'hpic',onclick:abre},pic,h('span',{class:'hnm',text:p.name||'Sin título'}),h('small',{text:info+', '+haceT(x.ts)})),h('button',{class:'hmas','aria-label':'Opciones de '+(p.name||'Sin título'),onclick:menu},'⋯')));});ot.style.display=loc.length>1||s?'':'none';
   if(!loc.length)grid.append(h('div',{class:'empty',text:s?'Ningún proyecto coincide':'Todavía no hay proyectos. Toca «Nuevo proyecto» para empezar.'}));}
- const top=h('div',{class:'htop'},h('a',{href:CFG.hubUrl||'https://lopsar.github.io/LOPsarHub/',style:'color:var(--mu);text-decoration:none;font-size:13px;padding:8px 6px 8px 0'},'‹ Hub'),h('div',{class:'brand'},h('i',{text:'E'}),'EdiTsar'),h('span',{style:'flex:1'}),q,h('button',{class:'pri',onclick:()=>{newProjectDialog();}},'＋ Nuevo proyecto'),h('button',{onclick:importProjectFile},'Importar .editsar'),h('button',{onclick:accountDialog},'Cuenta'),h('button',{onclick:homeHide,title:'Volver al editor'},'✕'));
+ const top=h('div',{class:'htop'},h('a',{href:CFG.hubUrl||'https://lopsar.github.io/LOPsarHub/',style:'color:var(--mu);text-decoration:none;font-size:13px;padding:8px 6px 8px 0'},'‹ Hub'),h('div',{class:'brand'},h('i',{text:'E'}),'EdiTsar'),h('span',{style:'flex:1'}),q,h('button',{onclick:()=>{newProjectDialog();}},'Nuevo proyecto'),h('button',{onclick:importProjectFile},'Importar .editsar'),h('button',{onclick:accountDialog},'Cuenta'),h('button',{onclick:homeHide},'Volver al editor'));
  e.append(top,h('div',{class:'solo-pc',text:'EdiTsar está hecho para computadora: necesita teclado, ratón y tu carpeta de medios. Desde el teléfono puedes ver tus proyectos; para comentar un corte usa la app Revisión.'}),h('div',{class:'hbody'},hero,ot,grid,cloudHead,cloudBox));draw();
  if(CLOUD.user){cloudHead.style.display='';cloudBox.append(h('div',{class:'empty',text:'Cargando…'}));cloudList().then(l=>{cloudBox.textContent='';l.forEach(x=>{const mine=x.owner===CLOUD.user.uid;
   cloudBox.append(h('div',{class:'hcard',onclick:async()=>{homeHide();await cloudOpen(x.id);}},h('div',{class:'hnm',text:x.name}),h('small',{text:mine?'Tuyo, en la nube':'Compartido contigo'}),
