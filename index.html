@@ -142,6 +142,8 @@ body.pointer-drag *{cursor:grabbing!important}
 #movil{display:flex;flex:none;border-top:1px solid var(--ln);background:var(--p1);padding-bottom:env(safe-area-inset-bottom)}#movil button{flex:1;min-height:48px;border:0;border-top:2px solid transparent;border-radius:0;background:none;color:var(--mu);font-size:12.5px;padding:0 2px}#movil button.on{color:var(--tx);border-top-color:var(--ac)}
 #mCorte{display:flex;gap:6px;overflow-x:auto;flex:none;padding:6px 8px;scrollbar-width:none}#mCorte button{min-height:40px;flex:none;padding:0 12px}#pProg .ph label,#zoom,#meters{display:none!important}.tcrow{height:46px}.tcrow button{min-width:38px;min-height:38px}.asset{min-height:48px}#pProj .ph,#pSrc .ph{height:40px}#tlTools{overflow-x:auto;scrollbar-width:none}#tlTools>*{flex:none}#tlTools button{min-height:36px;min-width:36px}}
 @media(max-width:760px){#sPrev,#sNext,#pPrev,#pNext{display:none}#toast{bottom:64px!important}}
+
+@media(pointer:coarse){button.ic{min-width:44px;min-height:44px}}
 </style><style>
 @font-face{font-family:'Instrument Serif';font-display:swap;src:url(https://lopsar.github.io/LOPsarHub/kit/letras/instrument-serif-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'LOP';font-weight:500;font-display:swap;size-adjust:84%;src:url(https://lopsar.github.io/LOPsarHub/kit/letras/inter-tight-latin-500-normal.woff2) format('woff2')}
@@ -158,7 +160,7 @@ button.pri{background:var(--tx);border-color:var(--tx);color:#17130f}button.pri:
   <div class="menu" id="mSeq"><button>Secuencia</button><div class="dd" id="ddSeq"></div></div>
   <div class="ws" id="wsTabs"><button data-w="edit" class="on">Edición</button><button data-w="color">Color</button><button data-w="audio">Audio</button></div>
   <div class="sp"></div>
-  <input id="pname" type="text" value="Sin título" spellcheck="false"><small id="estado"></small>
+  <input id="pname" type="text" aria-label="Nombre del proyecto" value="Sin título" spellcheck="false"><small id="estado"></small>
   <div class="sp"></div>
   <span id="sync"></span><div id="peers"></div>
   <button id="bCollab" class="pri">👥 Colaborar</button>
@@ -2276,6 +2278,7 @@ function init(){
  const esM=()=>matchMedia('(max-width:760px)').matches;
  $('#projBody').addEventListener('click',e=>{if(!esM())return;const a=e.target.closest('.asset');if(!a||e.target.closest('button,input'))return;setTimeout(()=>{const b=$$('.asset',$('#projBody')).find(x=>x.dataset.id===a.dataset.id)||a;b.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));ir('src');},0);});
  for(const q of['#sIns','#sOvr'])$(q).addEventListener('click',()=>{if(esM())ir('tl');});}
+ document.querySelectorAll('button[title]:not([aria-label])').forEach(b=>b.setAttribute('aria-label',b.title));
  /* proyecto inicial */
  const hashCloud=/#cloud=([\w-]+)/.exec(location.hash);const last=localStorage.getItem('ed.last');let p=last&&loadLocal(last);
  P=p||newProject('Sin título');$('#pname').value=P.name;syncOpen();linkAll();renderTL();renderProject();renderFx();focusPanel();updTransport();setTool('v');
